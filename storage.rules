@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidImage(maxMb) {
+      return request.resource.size <= maxMb * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isValidDocument(maxMb) {
+      return request.resource.size <= maxMb * 1024 * 1024 &&
+        (
+          request.resource.contentType == 'application/pdf' ||
+          request.resource.contentType.matches('application/vnd\\.(ms-powerpoint|openxmlformats-officedocument\\.(presentationml\\.presentation|wordprocessingml\\.document))') ||
+          request.resource.contentType == 'text/plain'
+        );
+    }
+
+    // Student & staff profile photos
+    match /profilePhotos/{uid}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == uid && isValidImage(5);
+    }
+
+    // Faculty portraits
+    match /facultyPhotos/{facultyId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidImage(5);
+    }
+
+    // Academic PDFs, PPTs, and lecture notes
+    match /academicMaterials/{subjectId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidDocument(25);
+    }
+
+    // Event posters
+    match /eventPosters/{eventId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidImage(10);
+    }
+
+    // Private student hostel complaint images
+    match /complaintImages/{uid}/{fileName} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if isSignedIn() && request.auth.uid == uid && isValidImage(8);
+    }
+
+    // Private student placement resumes
+    match /placementResumes/{uid}/{fileName} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if isSignedIn() && request.auth.uid == uid && isValidDocument(10);
+    }
+  }
+}

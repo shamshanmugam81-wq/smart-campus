@@ -1,0 +1,6 @@
+{
+  "name": "SMART CAMPUS MANAGEMENT SYSTEM",
+  "description": "One App. Every Campus Need. Comprehensive college management dashboard for academics, hostel outpasses, live bus tracking, campus events, and placements.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,351 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Campus user account and profile metadata stored at users/{uid}",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "registerNumber": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "department": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "year": { "type": "string", "maxLength": 40 },
+        "section": { "type": "string", "maxLength": 20 },
+        "role": { "type": "string", "enum": ["Student", "Faculty", "Warden", "TransportAdmin", "PlacementOfficer", "Admin"] },
+        "phoneNumber": { "type": "string", "maxLength": 30 },
+        "profilePhoto": { "type": "string", "maxLength": 500 },
+        "hostelName": { "type": "string", "maxLength": 80 },
+        "roomNumber": { "type": "string", "maxLength": 30 },
+        "busRouteId": { "type": "string", "maxLength": 64 },
+        "pickupStopName": { "type": "string", "maxLength": 120 },
+        "cgpa": { "type": "number" },
+        "accountStatus": { "type": "string", "enum": ["Active", "Suspended", "Pending"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "registerNumber", "department", "role", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator marker document at admins/{uid}",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Engineering academic subject with syllabus units and faculty assignment",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "credits": { "type": "number" },
+        "semester": { "type": "string", "maxLength": 40 },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "facultyUid": { "type": "string", "maxLength": 128 },
+        "facultyName": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "name", "credits", "semester", "facultyUid", "facultyName", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Subject notes, PDFs, and PPT decks metadata stored in materials/{materialId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "type": { "type": "string", "enum": ["PDF", "PPT", "DOC"] },
+        "fileUrl": { "type": "string", "maxLength": 600 },
+        "size": { "type": "string", "maxLength": 30 },
+        "uploadedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uploadedByName": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "subjectId", "title", "type", "uploadedByUid", "createdAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Per-session student attendance record at attendance/{attendanceId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "facultyUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["Present", "Absent", "OnDuty"] },
+        "period": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentUid", "subjectId", "facultyUid", "date", "status", "period", "createdAt"]
+    },
+    "AcademicAnnouncement": {
+      "title": "AcademicAnnouncement",
+      "description": "Internal/semester examination and academic notices",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "category": { "type": "string", "enum": ["Internal Exam", "Semester Exam", "Academic Notice"] },
+        "date": { "type": "string", "maxLength": 60 },
+        "time": { "type": "string", "maxLength": 60 },
+        "venue": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "description", "authorUid", "createdAt"]
+    },
+    "OutpassRequest": {
+      "title": "OutpassRequest",
+      "description": "Digital hostel outpass request and warden review at outpasses/{outpassId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "registerNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "hostelId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "roomNumber": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "destination": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "departureDateTime": { "type": "string", "maxLength": 40 },
+        "returnDateTime": { "type": "string", "maxLength": 40 },
+        "guardianContact": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected", "Completed"] },
+        "wardenUid": { "type": "string", "maxLength": 128 },
+        "wardenRemark": { "type": "string", "maxLength": 300 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentUid", "studentName", "hostelId", "roomNumber", "reason", "destination", "departureDateTime", "returnDateTime", "guardianContact", "status", "submittedAt"]
+    },
+    "HostelComplaint": {
+      "title": "HostelComplaint",
+      "description": "Hostel maintenance complaint at hostelComplaints/{complaintId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "hostelId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "roomNumber": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "category": { "type": "string", "enum": ["Food", "Water", "Electricity", "Room Maintenance", "Cleaning", "Other"] },
+        "description": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["Submitted", "In Progress", "Resolved", "Rejected"] },
+        "assignedStaff": { "type": "string", "maxLength": 120 },
+        "resolutionNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentUid", "hostelId", "roomNumber", "category", "description", "status", "createdAt", "updatedAt"]
+    },
+    "BusRoute": {
+      "title": "BusRoute",
+      "description": "College bus route and stop timings at busRoutes/{routeId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "busNumber": { "type": "string", "maxLength": 30 },
+        "routeName": { "type": "string", "maxLength": 160 },
+        "driverName": { "type": "string", "maxLength": 120 },
+        "driverPhone": { "type": "string", "maxLength": 30 },
+        "vehiclePlate": { "type": "string", "maxLength": 30 },
+        "capacity": { "type": "number" },
+        "occupiedSeats": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "busNumber", "routeName", "driverName", "capacity", "updatedAt"]
+    },
+    "BusLocation": {
+      "title": "BusLocation",
+      "description": "Authorized GPS coordinates for a campus bus at busLocations/{busId}",
+      "type": "object",
+      "properties": {
+        "busId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "speed": { "type": "number" },
+        "heading": { "type": "number" },
+        "isSimulated": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["busId", "latitude", "longitude", "isSimulated", "updatedAt"]
+    },
+    "CampusEvent": {
+      "title": "CampusEvent",
+      "description": "Campus event metadata at campusEvents/{eventId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["College Celebrations", "Technical Symposiums", "Hackathons", "Workshops", "Cultural Events"] },
+        "dateISO": { "type": "string", "maxLength": 40 },
+        "venue": { "type": "string", "maxLength": 120 },
+        "organizer": { "type": "string", "maxLength": 120 },
+        "seatsTotal": { "type": "number" },
+        "seatsTaken": { "type": "number" },
+        "status": { "type": "string", "enum": ["Upcoming", "Registration Open", "Registration Closed", "Completed", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "dateISO", "venue", "seatsTotal", "status", "createdAt"]
+    },
+    "EventRegistration": {
+      "title": "EventRegistration",
+      "description": "Student event registration document at eventRegistrations/{registrationId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "teamName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["Confirmed", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "eventId", "studentUid", "teamName", "status", "createdAt"]
+    },
+    "PlacementDrive": {
+      "title": "PlacementDrive",
+      "description": "Company placement drive at placementDrives/{driveId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "company": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "packageCtc": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 100 },
+        "minCgpa": { "type": "number" },
+        "eligibilityBranch": { "type": "string", "maxLength": 160 },
+        "interviewDate": { "type": "string", "maxLength": 60 },
+        "deadline": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Open", "Closed", "Completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "company", "role", "minCgpa", "status", "createdAt"]
+    },
+    "PlacementApplication": {
+      "title": "PlacementApplication",
+      "description": "Student placement application at placementApplications/{applicationId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "driveId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "cgpa": { "type": "number" },
+        "resumeUrl": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["Applied", "Shortlisted", "Assessment", "Interview", "Selected", "Rejected"] },
+        "appliedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "driveId", "studentUid", "resumeUrl", "status", "appliedAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Per-user campus notification at notifications/{notificationId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["Academic", "Hostel", "Transport", "Events", "Placement"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "relatedDocumentId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientUid", "category", "title", "message", "isRead", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and role-change audit log at auditLogs/{logId}",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetPath": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "action", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private campus user profiles containing PII and role/status fields"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role registry"
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Engineering courses and syllabus metadata"
+    },
+    "/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "Downloadable study materials metadata"
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Student attendance records managed by faculty"
+    },
+    "/academicAnnouncements/{announcementId}": {
+      "schema": { "$ref": "#/entities/AcademicAnnouncement" },
+      "description": "Internal, semester exam, and academic announcements"
+    },
+    "/outpasses/{outpassId}": {
+      "schema": { "$ref": "#/entities/OutpassRequest" },
+      "description": "Hostel digital outpass requests and warden approvals"
+    },
+    "/hostelComplaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/HostelComplaint" },
+      "description": "Hostel maintenance and service complaints"
+    },
+    "/busRoutes/{routeId}": {
+      "schema": { "$ref": "#/entities/BusRoute" },
+      "description": "Campus bus routes and pickup schedules"
+    },
+    "/busLocations/{busId}": {
+      "schema": { "$ref": "#/entities/BusLocation" },
+      "description": "Live or simulated bus GPS coordinates"
+    },
+    "/campusEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CampusEvent" },
+      "description": "Campus events, hackathons, workshops, and cultural fests"
+    },
+    "/eventRegistrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/EventRegistration" },
+      "description": "Student registrations for campus events"
+    },
+    "/placementDrives/{driveId}": {
+      "schema": { "$ref": "#/entities/PlacementDrive" },
+      "description": "Campus placement company drives and job openings"
+    },
+    "/placementApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/PlacementApplication" },
+      "description": "Student applications to placement drives"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Per-user campus notifications"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs"
+    }
+  }
+}
